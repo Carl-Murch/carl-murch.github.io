@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carl Murch - Finance Video Editor</title>
+    <meta name="description" content="Carl Murch edits finance videos for YouTube with strong hooks, clean animation and crisp sound design.">
+    <meta property="og:title" content="Carl Murch - Finance Video Editor">
+    <meta property="og:description" content="Strong hooks, clean animation and crisp sound design for finance YouTube channels.">
+    <meta property="og:type" content="website">
+    <meta name="theme-color" content="#0b0b0e">
+    <link rel="icon" type="image/png" href="data/favicon.png">
+    <style>
+        :root {
+            --bg-color: #0b0b0e;
+            --glass-bg: rgba(24, 24, 30, 0.58);
+            --glass-bg-hover: rgba(36, 36, 46, 0.78);
+            --glass-border: rgba(255, 255, 255, 0.09);
+            --glass-border-hover: rgba(255, 255, 255, 0.24);
+            --accent-warm: #f97316;
+            --accent-deep: #9a3412;
+            --text-main: #f4f4f6;
+            --text-muted: #9ca3af;
+            --radius-lg: 24px;
+            --radius-md: 16px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        a:focus-visible, button:focus-visible, .video-card:focus-visible {
+            outline: 2px solid var(--accent-warm);
+            outline-offset: 3px;
+        }
+
+        .ambient-glow {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(130px);
+            z-index: -1;
+            pointer-events: none;
+            opacity: 0.65;
+        }
+        .glow-1 {
+            width: 550px; height: 550px;
+            background: radial-gradient(circle, var(--accent-warm), transparent 70%);
+            top: -120px; right: -100px;
+        }
+        .glow-2 {
+            width: 650px; height: 650px;
+            background: radial-gradient(circle, var(--accent-deep), transparent 70%);
+            bottom: -150px; left: -150px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 48px 20px 80px;
+            display: flex;
+            flex-direction: column;
+            gap: 44px;
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: 32px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+        }
+
+        /* Hero */
+        .hero-main { display: flex; flex-direction: column; gap: 24px; }
+        .profile-header { display: flex; align-items: center; gap: 20px; }
+
+        .avatar-box {
+            width: 76px; height: 76px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: linear-gradient(135deg, #272732, #181820);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 26px; font-weight: 700; color: #fdba74;
+            flex-shrink: 0; overflow: hidden;
+        }
+        .avatar-box img { width: 100%; height: 100%; object-fit: cover; }
+
+        .status-badge {
+            display: inline-flex; align-items: center; gap: 8px;
+            font-size: 13px; font-weight: 500; color: #fdba74;
+            background: rgba(249, 115, 22, 0.12);
+            border: 1px solid rgba(249, 115, 22, 0.25);
+            padding: 5px 12px; border-radius: 99px; margin-bottom: 8px;
+        }
+        .status-dot {
+            width: 8px; height: 8px;
+            background-color: var(--accent-warm);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--accent-warm);
+        }
+
+        h1 { font-size: 32px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
+        .subtitle { color: #fdba74; font-weight: 500; font-size: 15px; margin-top: 4px; }
+        .hero-bio { color: var(--text-muted); font-size: 16px; max-width: 760px; }
+
+        .section-title {
+            font-size: 20px; font-weight: 600; margin-bottom: 20px;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .section-title span {
+            width: 8px; height: 8px; border-radius: 50%; background: var(--accent-warm);
+        }
+
+        /* What I do: same glass card and text styles as the video cards */
+        .services {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+        }
+        .service-card {
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .service-card:hover {
+            background: var(--glass-bg-hover);
+            border-color: var(--glass-border-hover);
+        }
+
+        /* Selected work */
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+        }
+
+        .video-card {
+            padding: 14px;
+            border-radius: var(--radius-lg);
+            cursor: pointer;
+            display: flex; flex-direction: column; gap: 14px;
+            text-align: left;
+            color: inherit;
+            font: inherit;
+        }
+        .video-card:hover {
+            transform: translateY(-4px);
+            background: var(--glass-bg-hover);
+            border-color: var(--glass-border-hover);
+        }
+
+        .thumb-wrapper {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            background: linear-gradient(135deg, #1f1f29 0%, #2d1b14 100%);
+        }
+        .thumb-wrapper img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+        .video-card:hover .thumb-wrapper img { transform: scale(1.04); }
+
+        .play-btn {
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 54px; height: 54px; border-radius: 50%;
+            background: rgba(20, 20, 25, 0.55);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            display: flex; align-items: center; justify-content: center;
+            transition: transform 0.25s ease, background 0.25s ease;
+        }
+        .video-card:hover .play-btn {
+            transform: translate(-50%, -50%) scale(1.1);
+            background: rgba(249, 115, 22, 0.85);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+        .play-btn svg { width: 20px; height: 20px; fill: #fff; margin-left: 3px; }
+
+        .video-duration {
+            position: absolute; bottom: 10px; right: 10px;
+            background: rgba(11, 11, 14, 0.75);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 3px 8px; border-radius: 8px;
+            font-size: 12px; font-weight: 500;
+        }
+
+        .video-info { padding: 0 6px 6px; }
+        .video-tag { font-size: 12px; color: #fdba74; font-weight: 500; margin-bottom: 4px; }
+        .video-title { font-size: 17px; font-weight: 600; margin-bottom: 6px; }
+        .video-desc { font-size: 14px; color: var(--text-muted); }
+
+        .empty-note { color: var(--text-muted); font-size: 15px; }
+
+        /* Contact */
+        .contact-intro { color: var(--text-muted); font-size: 15px; }
+        .contact-links {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 14px;
+            margin-top: 20px;
+        }
+        .contact-btn {
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            text-decoration: none; color: var(--text-main);
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 16px 20px;
+            border-radius: var(--radius-md);
+            font-weight: 500; font-size: 15px;
+            transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+            overflow-wrap: anywhere;
+        }
+        .contact-btn:hover {
+            background: rgba(249, 115, 22, 0.15);
+            border-color: rgba(249, 115, 22, 0.4);
+            transform: translateY(-2px);
+        }
+        .contact-btn .handle { color: var(--text-muted); font-size: 14px; text-align: right; }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed; inset: 0;
+            background: rgba(5, 5, 8, 0.85);
+            backdrop-filter: blur(12px);
+            z-index: 1000;
+            align-items: center; justify-content: center;
+            padding: 20px;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            width: 100%; max-width: 900px;
+            background: #141419;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: var(--radius-lg);
+            position: relative;
+        }
+        .modal-video-box {
+            position: relative; width: 100%;
+            aspect-ratio: 16 / 9;
+            background: #000;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+        }
+        .modal-video-box iframe { width: 100%; height: 100%; border: none; }
+        .close-modal {
+            position: absolute; top: -44px; right: 0;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            width: 36px; height: 36px; border-radius: 50%;
+            font-size: 20px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 26px; }
+            .glass-card { padding: 24px; }
+            .video-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * { transition: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ambient-glow glow-1"></div>
+    <div class="ambient-glow glow-2"></div>
+
+    <main class="container">
+
+        <!-- About -->
+        <section class="glass-card hero-main">
+            <div class="profile-header">
+                <!-- Avatar: replace "CM" with <img src="avatar.jpg" alt="Carl Murch"> -->
+                <div class="avatar-box" aria-hidden="true">CM</div>
+
+                <div>
+                    <div class="status-badge">
+                        <span class="status-dot"></span>
+                        Available for projects
+                    </div>
+                    <h1>Carl Murch</h1>
+                    <p class="subtitle">Finance Video Editor</p>
+                </div>
+            </div>
+
+            <p class="hero-bio">
+                I edit finance videos for YouTube, combining strong hooks, clean animation, and crisp sound design to keep viewers watching. Send over a video, and I'll point out the moments where viewers are likely to drop off.
+            </p>
+        </section>
+
+        <!-- What I do -->
+        <section>
+            <h2 class="section-title"><span></span>What I Do</h2>
+            <div class="services">
+                <div class="glass-card service-card">
+                    <div class="video-tag">01</div>
+                    <h3 class="video-title">Hooks &amp; storytelling</h3>
+                    <p class="video-desc">Strong openings and a structure that keeps viewers curious from the first seconds to the end.</p>
+                </div>
+                <div class="glass-card service-card">
+                    <div class="video-tag">02</div>
+                    <h3 class="video-title">Animation</h3>
+                    <p class="video-desc">Clean motion graphics and animated text that make numbers and ideas easy to follow.</p>
+                </div>
+                <div class="glass-card service-card">
+                    <div class="video-tag">03</div>
+                    <h3 class="video-title">Sound design</h3>
+                    <p class="video-desc">Crisp audio, music and sound effects that support the pacing of the story.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Selected work (filled from PROJECTS in the script below) -->L
+        <section>
+            <h2 class="section-title"><span></span>Selected Work</h2>
+            <div class="video-grid" id="videoGrid"></div>
+            <div class="glass-card" id="emptyWork" hidden>
+                <p class="empty-note">New work is being added. Send me a message to see samples.</p>
+            </div>
+        </section>
+
+        <!-- Contact (filled from SITE in the script below) -->
+        <section class="glass-card">
+            <h2 class="section-title"><span></span>Let's Work Together</h2>
+            <p class="contact-intro">
+                Send me a message with your channel link or project details to discuss rates and availability.
+            </p>
+            <div class="contact-links" id="contactLinks"></div>
+        </section>
+
+    </main>
+
+    <!-- Video modal -->
+    <div class="modal" id="videoModal" role="dialog" aria-modal="true" aria-label="Video player">
+        <div class="modal-content">
+            <button class="close-modal" id="closeModal" aria-label="Close video">×</button>
+            <div class="modal-video-box" id="modalVideoBox"></div>
+        </div>
+    </div>
+
+    <script>
+        /* ============================================================
+           EDIT THIS PART
+           ============================================================ */
+
+        // Contacts: fill in only what you want to show. Leave "" to hide.
+        // Use usernames WITHOUT the @ sign.
+        const SITE = {
+            email: "",       // example: "name@gmail.com"
+            instagram: "",   // example: "yourname"
+            telegram: "",    // example: "yourname"
+            x: ""            // example: "yourname"
+        };
+
+        // Projects: add one block per REAL video. Only list what you actually did.
+        // youtubeId = the part after "v=" in the YouTube link.
+        // The video must be Public or Unlisted and allow embedding.
+        // The thumbnail is taken from YouTube automatically.
+        const PROJECTS = [
+            // {
+            //     youtubeId: "VIDEO_ID_HERE",
+            //     title: "Video title",
+            //     tag: "Finance news • Motion graphics",
+            //     description: "What you did in this video.",
+            //     duration: "01:00"
+            // },
+        ];
+
+        /* ============================================================
+           Page logic (no need to edit below)
+           ============================================================ */
+
+        const ID_RE = /^[A-Za-z0-9_-]{6,20}$/;
+        const HANDLE_RE = /^[A-Za-z0-9._]{1,40}$/;
+        const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        function el(tag, className, text) {
+            const node = document.createElement(tag);
+            if (className) node.className = className;
+            if (text) node.textContent = text;
+            return node;
+        }
+
+        /* ---- Projects ---- */
+        const grid = document.getElementById('videoGrid');
+        const emptyNote = document.getElementById('emptyWork');
+        const modal = document.getElementById('videoModal');
+        const modalBox = document.getElementById('modalVideoBox');
+        const closeBtn = document.getElementById('closeModal');
+        let lastFocused = null;
+
+        const validProjects = PROJECTS.filter(p => p && ID_RE.test(p.youtubeId || ''));
+
+        if (validProjects.length === 0) {
+            emptyNote.hidden = false;
+        }
+
+        validProjects.forEach(p => {
+            const card = el('div', 'glass-card video-card');
+            card.setAttribute('role', 'button');
+            card.setAttribute('tabindex', '0');
+            card.setAttribute('aria-label', 'Play video: ' + (p.title || 'project'));
+
+            const thumb = el('div', 'thumb-wrapper');
+            const img = document.createElement('img');
+            img.src = 'https://i.ytimg.com/vi/' + p.youtubeId + '/hqdefault.jpg';
+            img.alt = '';
+            img.loading = 'lazy';
+            img.addEventListener('error', () => img.remove());
+            thumb.appendChild(img);
+
+            const play = el('div', 'play-btn');
+            play.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+            thumb.appendChild(play);
+
+            if (p.duration) thumb.appendChild(el('span', 'video-duration', p.duration));
+            card.appendChild(thumb);
+
+            const info = el('div', 'video-info');
+            if (p.tag) info.appendChild(el('div', 'video-tag', p.tag));
+            if (p.title) info.appendChild(el('h3', 'video-title', p.title));
+            if (p.description) info.appendChild(el('p', 'video-desc', p.description));
+            card.appendChild(info);
+
+            const open = () => openModal(p.youtubeId, p.title, card);
+            card.addEventListener('click', open);
+            card.addEventListener('keydown', e => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    open();
+                }
+            });
+
+            grid.appendChild(card);
+        });
+
+        function openModal(id, title, trigger) {
+            lastFocused = trigger;
+            modalBox.textContent = '';
+            const iframe = document.createElement('iframe');
+            iframe.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0';
+            iframe.title = title || 'Video';
+            iframe.allow = 'autoplay; fullscreen; picture-in-picture';
+            iframe.allowFullscreen = true;
+            modalBox.appendChild(iframe);
+            modal.classList.add('active');
+            closeBtn.focus();
+        }
+
+        function closeModal() {
+            modal.classList.remove('active');
+            modalBox.textContent = '';
+            if (lastFocused) lastFocused.focus();
+        }
+
+        closeBtn.addEventListener('click', closeModal);
+        modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && modal.classList.contains('active')) closeModal();
+        });
+
+        /* ---- Contacts ---- */
+        const contactBox = document.getElementById('contactLinks');
+
+        function addContact(label, handle, href, external) {
+            const a = el('a', 'contact-btn');
+            a.href = href;
+            if (external) {
+                a.target = '_blank';
+                a.rel = 'noopener noreferrer';
+            }
+            a.appendChild(el('span', '', label));
+            a.appendChild(el('span', 'handle', handle + ' ↗'));
+            contactBox.appendChild(a);
+        }
+
+        const clean = v => String(v || '').trim().replace(/^@/, '');
+
+        const email = String(SITE.email || '').trim();
+        if (EMAIL_RE.test(email)) addContact('Email', email, 'mailto:' + email, false);
+
+        const tg = clean(SITE.telegram);
+        if (HANDLE_RE.test(tg)) addContact('Telegram', '@' + tg, 'https://t.me/' + tg, true);
+
+        const ig = clean(SITE.instagram);
+        if (HANDLE_RE.test(ig)) addContact('Instagram', '@' + ig, 'https://instagram.com/' + ig, true);
+
+        const xh = clean(SITE.x);
+        if (HANDLE_RE.test(xh)) addContact('X (Twitter)', '@' + xh, 'https://x.com/' + xh, true);
+
+        if (!contactBox.children.length) {
+            contactBox.appendChild(el('p', 'empty-note', 'Contact details are coming soon.'));
+        }
+    </script>
+
+</body>
+</html>
