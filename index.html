@@ -13,10 +13,10 @@
     <style>
         :root {
             --bg-color: #0b0b0e;
-            --glass-bg: rgba(24, 24, 30, 0.58);
-            --glass-bg-hover: rgba(36, 36, 46, 0.78);
-            --glass-border: rgba(255, 255, 255, 0.09);
-            --glass-border-hover: rgba(255, 255, 255, 0.24);
+            --glass-bg: rgba(24, 24, 30, 0.72);
+            --glass-bg-hover: rgba(36, 36, 46, 0.85);
+            --glass-border: rgba(255, 255, 255, 0.11);
+            --glass-border-hover: rgba(255, 255, 255, 0.25);
             --accent-warm: #f97316;
             --accent-deep: #9a3412;
             --text-main: #f4f4f6;
@@ -27,9 +27,12 @@
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
+        html, body {
+            background-color: var(--bg-color);
+        }
+
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: var(--bg-color);
             color: var(--text-main);
             line-height: 1.6;
             min-height: 100vh;
@@ -46,9 +49,10 @@
             position: fixed;
             border-radius: 50%;
             filter: blur(130px);
-            z-index: -1;
+            z-index: 0;
             pointer-events: none;
             opacity: 0.65;
+            transform: translate3d(0, 0, 0);
         }
         .glow-1 {
             width: 550px; height: 550px;
@@ -62,6 +66,8 @@
         }
 
         .container {
+            position: relative;
+            z-index: 1;
             max-width: 1100px;
             margin: 0 auto;
             padding: 48px 20px 80px;
@@ -72,13 +78,21 @@
 
         .glass-card {
             background: var(--glass-bg);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
             border: 1px solid var(--glass-border);
             border-radius: var(--radius-lg);
             padding: 32px;
             box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
             transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+        }
+
+        @supports ((backdrop-filter: blur(18px)) or (-webkit-backdrop-filter: blur(18px))) {
+            .glass-card {
+                background: rgba(24, 24, 30, 0.58);
+                backdrop-filter: blur(18px);
+                -webkit-backdrop-filter: blur(18px);
+                transform: translate3d(0, 0, 0);
+                isolation: isolate;
+            }
         }
 
         /* Hero */
@@ -122,7 +136,7 @@
             width: 8px; height: 8px; border-radius: 50%; background: var(--accent-warm);
         }
 
-        /* What I do: same glass card and text styles as the video cards */
+        /* What I do */
         .services {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -180,7 +194,7 @@
             position: absolute; top: 50%; left: 50%;
             transform: translate(-50%, -50%);
             width: 54px; height: 54px; border-radius: 50%;
-            background: rgba(20, 20, 25, 0.55);
+            background: rgba(20, 20, 25, 0.65);
             backdrop-filter: blur(10px);
             -webkit-backdrop-filter: blur(10px);
             border: 1px solid rgba(255, 255, 255, 0.25);
@@ -196,7 +210,7 @@
 
         .video-duration {
             position: absolute; bottom: 10px; right: 10px;
-            background: rgba(11, 11, 14, 0.75);
+            background: rgba(11, 11, 14, 0.8);
             backdrop-filter: blur(8px);
             border: 1px solid rgba(255, 255, 255, 0.1);
             padding: 3px 8px; border-radius: 8px;
@@ -222,7 +236,7 @@
             display: flex; align-items: center; justify-content: space-between; gap: 12px;
             text-decoration: none; color: var(--text-main);
             background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.09);
             padding: 16px 20px;
             border-radius: var(--radius-md);
             font-weight: 500; font-size: 15px;
@@ -231,7 +245,7 @@
         }
         .contact-btn:hover {
             background: rgba(249, 115, 22, 0.15);
-            border-color: rgba(249, 115, 22, 0.4);
+            border-color: rgba(249, 115, 22, 0.45);
             transform: translateY(-2px);
         }
         .contact-btn .handle { color: var(--text-muted); font-size: 14px; text-align: right; }
@@ -293,7 +307,7 @@
         <!-- About -->
         <section class="glass-card hero-main">
             <div class="profile-header">
-                <!-- Avatar: replace "CM" with <img src="avatar.jpg" alt="Carl Murch"> -->
+                <!-- Avatar: replace "CM" with <img src="data/avatar.jpg" alt="Carl Murch"> -->
                 <div class="avatar-box" aria-hidden="true">CM</div>
 
                 <div>
@@ -367,12 +381,11 @@
            ============================================================ */
 
         // Contacts: fill in only what you want to show. Leave "" to hide.
-        // Use usernames WITHOUT the @ sign.
+        // Use usernames WITHOUT the @ sign. For WhatsApp use digits only (e.g. "1234567890").
         const SITE = {
-            email: "",       // example: "name@gmail.com"
-            instagram: "",   // example: "yourname"
-            telegram: "",    // example: "yourname"
-            x: ""            // example: "yourname"
+            x: "",           // example: "yourname"
+            whatsapp: "",    // example: "1234567890"
+            email: ""        // example: "name@gmail.com"
         };
 
         // Projects: add one block per REAL video. Only list what you actually did.
@@ -395,6 +408,7 @@
 
         const ID_RE = /^[A-Za-z0-9_-]{6,20}$/;
         const HANDLE_RE = /^[A-Za-z0-9._]{1,40}$/;
+        const PHONE_RE = /^\d{7,15}$/;
         const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
         function el(tag, className, text) {
@@ -499,17 +513,14 @@
 
         const clean = v => String(v || '').trim().replace(/^@/, '');
 
-        const email = String(SITE.email || '').trim();
-        if (EMAIL_RE.test(email)) addContact('Email', email, 'mailto:' + email, false);
-
-        const tg = clean(SITE.telegram);
-        if (HANDLE_RE.test(tg)) addContact('Telegram', '@' + tg, 'https://t.me/' + tg, true);
-
-        const ig = clean(SITE.instagram);
-        if (HANDLE_RE.test(ig)) addContact('Instagram', '@' + ig, 'https://instagram.com/' + ig, true);
-
         const xh = clean(SITE.x);
         if (HANDLE_RE.test(xh)) addContact('X (Twitter)', '@' + xh, 'https://x.com/' + xh, true);
+
+        const wa = String(SITE.whatsapp || '').replace(/\D/g, '');
+        if (PHONE_RE.test(wa)) addContact('WhatsApp', 'Direct Message', 'https://wa.me/' + wa, true);
+
+        const email = String(SITE.email || '').trim();
+        if (EMAIL_RE.test(email)) addContact('Email', email, 'mailto:' + email, false);
 
         if (!contactBox.children.length) {
             contactBox.appendChild(el('p', 'empty-note', 'Contact details are coming soon.'));
