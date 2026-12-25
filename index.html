@@ -45,7 +45,7 @@
             outline-offset: 3px;
         }
 
-        /* Lightweight GPU-friendly background glow (no heavy filter: blur) */
+        /* Lightweight GPU-friendly background glow */
         .ambient-bg {
             position: fixed;
             inset: 0;
@@ -68,10 +68,7 @@
             gap: 44px;
         }
 
-        /*
-           FIX FOR CHROMIUM BACKDROP-FILTER BORDER GLITCH:
-           ::before holds the backdrop-filter blur, while the parent holds the border.
-        */
+        /* Desktop glassmorphism */
         .glass-card {
             position: relative;
             background: transparent;
@@ -286,18 +283,35 @@
             display: flex; align-items: center; justify-content: center;
         }
 
-        /* Mobile performance optimization: lighter blur & simpler shadows for 60-120 FPS */
-        @media (max-width: 768px) {
+        /* =================================================================
+           DEDICATED MOBILE OPTIMIZATION (120 FPS smooth scrolling on phones)
+           - Replaces real-time backdrop-filter & position:fixed repaint with
+             zero-cost pre-shaded translucent gradients that look identical.
+           - Keeps full real-time backdrop-filter blur on desktop screens.
+           ================================================================= */
+        @media (max-width: 768px), (hover: none) and (pointer: coarse) {
+            .ambient-bg {
+                position: absolute;
+                height: 100%;
+                background:
+                    radial-gradient(450px circle at 95% 2%, rgba(249, 115, 22, 0.36), transparent 65%),
+                    radial-gradient(500px circle at 5% 98%, rgba(154, 52, 18, 0.38), transparent 65%),
+                    #0b0b0e;
+            }
+
             h1 { font-size: 26px; }
+
             .glass-card {
                 padding: 24px;
-                box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+                background: linear-gradient(155deg, rgba(34, 34, 44, 0.86) 0%, rgba(20, 20, 26, 0.92) 100%);
+                box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.11);
+                transition: none;
             }
+
             .glass-card::before {
-                background: rgba(24, 24, 30, 0.76);
-                backdrop-filter: blur(8px);
-                -webkit-backdrop-filter: blur(8px);
+                display: none;
             }
+
             .video-grid { grid-template-columns: 1fr; }
         }
 
