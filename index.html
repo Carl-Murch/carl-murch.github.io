@@ -13,10 +13,10 @@
     <style>
         :root {
             --bg-color: #0b0b0e;
-            --glass-bg: rgba(24, 24, 30, 0.58);
-            --glass-bg-hover: rgba(36, 36, 46, 0.78);
-            --glass-border: rgba(255, 255, 255, 0.09);
-            --glass-border-hover: rgba(255, 255, 255, 0.24);
+            --glass-bg: rgba(24, 24, 30, 0.62);
+            --glass-bg-hover: rgba(36, 36, 46, 0.8);
+            --glass-border: rgba(255, 255, 255, 0.11);
+            --glass-border-hover: rgba(255, 255, 255, 0.26);
             --accent-warm: #f97316;
             --accent-deep: #9a3412;
             --text-main: #f4f4f6;
@@ -45,7 +45,7 @@
             outline-offset: 3px;
         }
 
-        /* Original ambient glow */
+        /* Ambient background glow */
         .ambient-glow {
             position: fixed;
             border-radius: 50%;
@@ -76,17 +76,32 @@
             gap: 44px;
         }
 
-        /* Original glass card with double-layer border & reliable backdrop blur */
+        /*
+           FIX FOR CHROMIUM BACKDROP-FILTER BORDER GLITCH:
+           Never combine border + border-radius + backdrop-filter on the same element.
+           Instead, ::before holds the backdrop-filter blur, while the parent holds the border.
+        */
         .glass-card {
             position: relative;
-            background: var(--glass-bg);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
+            background: transparent;
             border: 1px solid var(--glass-border);
             border-radius: var(--radius-lg);
             padding: 32px;
             box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-            transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+            transition: transform 0.25s ease, border-color 0.25s ease;
+        }
+
+        .glass-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: var(--glass-bg);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            z-index: -1;
+            pointer-events: none;
+            transition: background 0.25s ease;
         }
 
         /* Hero */
@@ -143,8 +158,10 @@
             gap: 4px;
         }
         .service-card:hover {
-            background: var(--glass-bg-hover);
             border-color: var(--glass-border-hover);
+        }
+        .service-card:hover::before {
+            background: var(--glass-bg-hover);
         }
 
         /* Selected work */
@@ -165,8 +182,10 @@
         }
         .video-card:hover {
             transform: translateY(-4px);
-            background: var(--glass-bg-hover);
             border-color: var(--glass-border-hover);
+        }
+        .video-card:hover::before {
+            background: var(--glass-bg-hover);
         }
 
         .thumb-wrapper {
@@ -188,9 +207,7 @@
             position: absolute; top: 50%; left: 50%;
             transform: translate(-50%, -50%);
             width: 54px; height: 54px; border-radius: 50%;
-            background: rgba(20, 20, 25, 0.55);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
+            background: rgba(20, 20, 25, 0.65);
             border: 1px solid rgba(255, 255, 255, 0.25);
             display: flex; align-items: center; justify-content: center;
             transition: transform 0.25s ease, background 0.25s ease;
@@ -204,9 +221,8 @@
 
         .video-duration {
             position: absolute; bottom: 10px; right: 10px;
-            background: rgba(11, 11, 14, 0.75);
-            backdrop-filter: blur(8px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(11, 11, 14, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.12);
             padding: 3px 8px; border-radius: 8px;
             font-size: 12px; font-weight: 500;
         }
@@ -230,7 +246,7 @@
             display: flex; align-items: center; justify-content: space-between; gap: 12px;
             text-decoration: none; color: var(--text-main);
             background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.09);
             padding: 16px 20px;
             border-radius: var(--radius-md);
             font-weight: 500; font-size: 15px;
@@ -248,8 +264,7 @@
         .modal {
             display: none;
             position: fixed; inset: 0;
-            background: rgba(5, 5, 8, 0.85);
-            backdrop-filter: blur(12px);
+            background: rgba(5, 5, 8, 0.88);
             z-index: 1000;
             align-items: center; justify-content: center;
             padding: 20px;
@@ -370,15 +385,6 @@
     </div>
 
     <script>
-        /* Force Chromium repaint after initial paint to fix backdrop-filter glitch */
-        window.addEventListener('load', () => {
-            requestAnimationFrame(() => {
-                document.querySelectorAll('.glass-card').forEach(card => {
-                    card.style.transform = 'translateZ(0)';
-                });
-            });
-        });
-
         /* ============================================================
            EDIT THIS PART
            ============================================================ */
