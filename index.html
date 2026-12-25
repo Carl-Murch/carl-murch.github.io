@@ -45,24 +45,16 @@
             outline-offset: 3px;
         }
 
-        /* Ambient background glow */
-        .ambient-glow {
+        /* Lightweight GPU-friendly background glow (no heavy filter: blur) */
+        .ambient-bg {
             position: fixed;
-            border-radius: 50%;
-            filter: blur(130px);
+            inset: 0;
             z-index: 0;
             pointer-events: none;
-            opacity: 0.65;
-        }
-        .glow-1 {
-            width: 550px; height: 550px;
-            background: radial-gradient(circle, var(--accent-warm), transparent 70%);
-            top: -120px; right: -100px;
-        }
-        .glow-2 {
-            width: 650px; height: 650px;
-            background: radial-gradient(circle, var(--accent-deep), transparent 70%);
-            bottom: -150px; left: -150px;
+            background:
+                radial-gradient(600px circle at 92% 6%, rgba(249, 115, 22, 0.34), transparent 65%),
+                radial-gradient(700px circle at 6% 94%, rgba(154, 52, 18, 0.38), transparent 65%),
+                #0b0b0e;
         }
 
         .container {
@@ -78,8 +70,7 @@
 
         /*
            FIX FOR CHROMIUM BACKDROP-FILTER BORDER GLITCH:
-           Never combine border + border-radius + backdrop-filter on the same element.
-           Instead, ::before holds the backdrop-filter blur, while the parent holds the border.
+           ::before holds the backdrop-filter blur, while the parent holds the border.
         */
         .glass-card {
             position: relative;
@@ -295,9 +286,18 @@
             display: flex; align-items: center; justify-content: center;
         }
 
+        /* Mobile performance optimization: lighter blur & simpler shadows for 60-120 FPS */
         @media (max-width: 768px) {
             h1 { font-size: 26px; }
-            .glass-card { padding: 24px; }
+            .glass-card {
+                padding: 24px;
+                box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            }
+            .glass-card::before {
+                background: rgba(24, 24, 30, 0.76);
+                backdrop-filter: blur(8px);
+                -webkit-backdrop-filter: blur(8px);
+            }
             .video-grid { grid-template-columns: 1fr; }
         }
 
@@ -308,8 +308,7 @@
 </head>
 <body>
 
-    <div class="ambient-glow glow-1"></div>
-    <div class="ambient-glow glow-2"></div>
+    <div class="ambient-bg"></div>
 
     <main class="container">
 
